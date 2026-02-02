@@ -1145,6 +1145,30 @@ extern int ziti_verify_extend_cert_authenticator(ziti_context ztx, const char *n
 ZITI_FUNC
 extern int ziti_set_client_cert(ziti_context ztx, const char *cert_buf, size_t cert_len, const char *key_buf, size_t key_len);
 
+/**
+ * @brief URL重写回调函数类型
+ *
+ * 此回调在连接任何URL（控制器、Edge Router、OIDC等）之前被调用，
+ * 允许应用程序重写URL以实现内网外网地址转换
+ *
+ * @param original_url 要连接的原始URL
+ * @param output_url 用于写入重写后URL的缓冲区
+ * @param output_size 输出缓冲区大小
+ * @return 成功返回0，失败返回-1
+ */
+typedef int (*ziti_url_rewrite_cb)(const char *original_url, char *output_url, size_t output_size);
+
+/**
+ * @brief 设置全局URL重写回调用于地址映射
+ *
+ * 允许应用程序在连接前拦截并重写所有URL，
+ * 实现内网外网地址转换
+ *
+ * @param callback URL重写回调函数（NULL表示禁用）
+ */
+ZITI_FUNC
+extern void ziti_set_url_rewrite_callback(ziti_url_rewrite_cb callback);
+
 #ifdef __cplusplus
 }
 #endif

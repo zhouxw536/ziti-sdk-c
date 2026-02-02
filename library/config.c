@@ -21,11 +21,32 @@
 const char* APP_ID = NULL;
 const char* APP_VERSION = NULL;
 
+// 全局URL重写回调，用于地址映射
+static ziti_url_rewrite_cb global_url_rewrite_callback = NULL;
+
 void ziti_set_app_info(const char *app_id, const char *app_version) {
     FREE(APP_ID);
     FREE(APP_VERSION);
     APP_ID = strdup(app_id);
     APP_VERSION = strdup(app_version);
+}
+
+void ziti_set_url_rewrite_callback(ziti_url_rewrite_cb callback) {
+    global_url_rewrite_callback = callback;
+}
+
+// 内部函数：如果设置了回调则应用URL重写
+int ziti_rewrite_url(const char *original_url, char *output_url, size_t output_size) {
+    if (global_url_rewrite_callback && original_url) {
+        return global_url_rewrite_callback(original_url, output_url, output_size);
+    }
+    // 未设置回调，复制原始URL
+    if (original_url && output_url && output_size > 0) {
+        strncpy(output_url, original_url, output_size - 1);
+        output_url[output_size - 1] = '\0';
+        return 0;
+    }
+    return -1;
 }
 
 static int load_config_file(const char *filename, ziti_config *cfg) {
